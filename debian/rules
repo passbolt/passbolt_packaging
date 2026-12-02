@@ -46,6 +46,7 @@ override_dh_fixperms: check_env
 	chmod +x $(PKG_ROOT)/usr/share/php/passbolt/bin/healthcheck
 	chmod +x $(PKG_ROOT)/usr/share/php/passbolt/bin/status-report
 	chmod +x $(PKG_ROOT)/usr/share/php/passbolt/bin/versions
+	chmod +x $(PKG_ROOT)/usr/share/passbolt/utils/repo-migrate.sh
 	# Configuration files not readable by others
 	chmod -R o-rw $(PKG_ROOT)/etc/passbolt/*
 	# www-data needs to write on /etc/passbolt for webinstaller

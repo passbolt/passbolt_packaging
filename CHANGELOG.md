@@ -7,6 +7,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 - Removed unsupported distros in ci test matrix
 - Removed entropy checks
+- Added /usr/share/passbolt/utils/repo-migrate.sh to migrate the repository configuration to download.passbolt.com/server
 
 ## [4.1.1] - 2025-02-27
 

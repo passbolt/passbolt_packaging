@@ -4,6 +4,7 @@ logs_dir = '/var/log/passbolt'
 tmp_dir = '/var/lib/passbolt/tmp'
 config_dir = '/etc/passbolt'
 examples_dir = '/usr/share/passbolt/examples'
+repo_migrate_script = '/usr/share/passbolt/utils/repo-migrate.sh'
 docs_dir = "/usr/share/doc/passbolt-#{input('passbolt_flavour')}-server"
 crontabs_dir = '/etc/cron.d'
 logrotate_dir = '/etc/logrotate.d'
@@ -61,6 +62,18 @@ control 'passbolt-examples-01' do
   title 'passbolt configuration examples directory'
   desc 'passbolt config examples directory is present'
   describe directory("#{examples_dir}") do
+    it { should exist }
+    its('owner') { should eq 'root' }
+    its('group') { should eq 'root' }
+    its('mode') { should cmp '00755' }
+  end
+end
+
+control 'passbolt-utils-01' do
+  impact 1
+  title 'passbolt repository migration script'
+  desc 'passbolt repository migration script is present and executable by root'
+  describe file("#{repo_migrate_script}") do
     it { should exist }
     its('owner') { should eq 'root' }
     its('group') { should eq 'root' }
