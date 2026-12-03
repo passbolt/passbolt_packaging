@@ -13,13 +13,19 @@ PHP_GNUPG_PECL_URL="https://pecl.php.net/get/${PHP_GNUPG_PECL_NAME}"
 PHP_GNUPG_PECL_SHA256SUM="4d4a0980759bf259e4129ef02cb592bbeb103b4005e7b4bb6945d79488951a50"
 
 # Install the right PHP version
-if [ "${PHP_VERSION}" == "8.4" ]; then
-    dnf install php8.4 php8.4-devel -y
-else
-    dnf module reset php -y
-    dnf module install php:"${PHP_VERSION}" -y
-    dnf install php-devel -y
-fi
+case "${PHP_VERSION}" in
+    "8.4")
+        dnf install php8.4 php8.4-devel -y
+        ;;
+    "8.3")
+        dnf install php php-devel -y
+        ;;
+    *)
+        dnf module reset php -y
+        dnf module install php:"${PHP_VERSION}" -y
+        dnf install php-devel -y
+        ;;
+esac
 
 # Enable CRB (CodeReady Builder) repository
 # (used for gpgme-devel and libassuan-devel)
@@ -41,6 +47,10 @@ wget -O "${PHP_GNUPG_PECL_NAME}" "${PHP_GNUPG_PECL_URL}"
 echo "${PHP_GNUPG_PECL_SHA256SUM} ${PHP_GNUPG_PECL_NAME}" | sha256sum -c - || exit 1
 mkdir -p /root/rpmbuild/SOURCES
 mv "${PHP_GNUPG_PECL_NAME}" /root/rpmbuild/SOURCES/
+
+if [ "${PHP_VERSION}" == "8.4" ]; then
+    sed -i -e 's/php-devel/php8.4-devel/g' php-pecl-gnupg.spec
+fi
 rpmbuild -ba php-pecl-gnupg.spec
 
 # Move the built RPM to a meeting point
