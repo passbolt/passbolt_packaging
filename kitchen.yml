@@ -110,3 +110,4 @@ suites:
     run_list:
       - recipe[passbolt_package::passbolt_package_build]
       - recipe[passbolt_package::passbolt_install]
+      - recipe[passbolt_package::passbolt_repo_migrate_key]

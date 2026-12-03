@@ -32,7 +32,7 @@ if os.debian?
 else
   repo_dir = os.suse? ? '/etc/zypp/repos.d' : '/etc/yum.repos.d'
   old_path = os.suse? ? "#{flavour}/rpm/opensuse" : "#{flavour}/rpm/el8"
-  new_path = os.suse? ? 'server/opensuse/16/noarch' : "server/el#{major}-noarch"
+  new_path = os.suse? ? 'server/opensuse/16/noarch' : "server/el/#{major}/noarch"
   repo_file = "#{repo_dir}/passbolt.repo"
   extra_file = "#{repo_dir}/test-extra.repo"
   old_repo_content = "[passbolt-server]\n" \
@@ -157,5 +157,36 @@ control 'passbolt-repo-migrate-08' do
     it('reports the repository as abandoned') { expect(output).to include 'abandoned' }
     it('fails') { expect(output).to include 'exit=1' }
     it('leaves the repository file unchanged') { expect(output).to include "=== #{repo_file}\n#{el7_repo_content}" }
+  end
+end
+
+control 'passbolt-repo-migrate-09' do
+  impact 1
+  title 'The migrated repository works'
+  desc 'the package manager refreshes the server repository and finds the passbolt package (needs network)'
+  package = "passbolt-#{flavour}-server"
+  stable_repo_content = old_repo_content
+  if os.debian?
+    # Key downloaded by the passbolt_repo_migrate_key recipe
+    stable_repo_content = old_repo_content.sub('passbolt-repository.gpg', 'passbolt-repository.asc')
+    refresh = 'apt-get update'
+    query = "apt-cache policy #{package}"
+    expected = "https://download.passbolt.com/server/#{distro} #{new_suite}/stable"
+  elsif os.suse?
+    refresh = 'zypper --non-interactive --gpg-auto-import-keys refresh passbolt-server'
+    query = "zypper --non-interactive search -s -r passbolt-server #{package}"
+    expected = package
+  else
+    refresh = "dnf --disablerepo='*' --enablerepo=passbolt-server makecache"
+    query = "dnf --disablerepo='*' --enablerepo=passbolt-server repoquery #{package}"
+    expected = package
+  end
+  output = command(reset + "cat > #{repo_file} <<'EOF'\n#{stable_repo_content}EOF\n" \
+                   "#{script} --yes > /dev/null 2>&1\n" \
+                   "#{refresh} 2>&1; echo \"refresh=$?\"\n" \
+                   "#{query} 2>&1\n" + reset).stdout
+  describe 'Using the migrated stable repository' do
+    it('refreshes the server repository') { expect(output).to include 'refresh=0' }
+    it("finds #{package} in the server repository") { expect(output).to include expected }
   end
 end

@@ -69,7 +69,7 @@ detect_os() {
   rhel | rocky | almalinux | ol)
     [ "${MAJOR}" = 9 ] || [ "${MAJOR}" = 10 ] || die "${PRETTY_NAME} is not supported."
     CONFIG_DIR=/etc/yum.repos.d
-    SED_EXPR="s#download\.passbolt\.com/(ce|pro)/rpm/el8/#download.passbolt.com/server/el${MAJOR}-noarch/#"
+    SED_EXPR="s#download\.passbolt\.com/(ce|pro)/rpm/el8/#download.passbolt.com/server/el/${MAJOR}/noarch/#"
     REFRESH_COMMAND="dnf makecache"
     UPGRADE_COMMAND="dnf upgrade"
     ;;
