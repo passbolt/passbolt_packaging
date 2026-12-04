@@ -13,6 +13,7 @@ config/*php etc/passbolt/
 config/schema etc/passbolt/
 
 debian/conf/* usr/share/passbolt/examples
+utils/repo-migrate.sh usr/share/passbolt/utils/
 .htaccess usr/share/php/passbolt/
 index.php usr/share/php/passbolt/
 plugins/* usr/share/php/passbolt/plugins/

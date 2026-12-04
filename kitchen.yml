@@ -22,6 +22,7 @@ provisioner:
     dest_dir: "/app/passbolt"
     passbolt_flavour: <%= ENV['PASSBOLT_FLAVOUR'] %>
     passbolt_version: <%= ENV['PASSBOLT_VERSION'] %>
+    nameserver: "<%= ENV.fetch('KITCHEN_NAMESERVER', '1.1.1.1') %>"
 
 verifier:
   name: inspec
@@ -105,3 +106,8 @@ suites:
       - recipe[passbolt_package::passbolt_package_build]
       - recipe[passbolt_package::passbolt_install_break_and_recover]
     attributes:
+  - name: repo-migrate-benchmarks
+    run_list:
+      - recipe[passbolt_package::passbolt_package_build]
+      - recipe[passbolt_package::passbolt_install]
+      - recipe[passbolt_package::passbolt_repo_migrate_key]

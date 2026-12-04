@@ -19,9 +19,9 @@ Passbolt on RPM POC
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
+%patch -P 0 -p1
+%patch -P 1 -p1
+%patch -P 2 -p1
 
 %pre
 # Cancel upgrade if passbolt subscription is not valid
@@ -66,6 +66,7 @@ cp -r webroot $RPM_BUILD_ROOT/%{_datadir}/php/passbolt
 # control on the RPM distros.
 chmod -R -x+X $RPM_BUILD_ROOT/%{_datadir}/php/passbolt/webroot
 cp -r _passbolt-configure/* $RPM_BUILD_ROOT/usr/local/bin
+install -D -m 0755 utils/repo-migrate.sh $RPM_BUILD_ROOT/%{_datadir}/passbolt/utils/repo-migrate.sh
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -76,6 +77,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/php/passbolt/bin
 %{_datadir}/php/passbolt/logs
 %{_datadir}/passbolt/examples
+%{_datadir}/passbolt/utils
 %{_datadir}/doc/passbolt-%{_passbolt_flavour}-server
 %{_datadir}/php/passbolt/plugins
 %{_datadir}/php/passbolt/resources

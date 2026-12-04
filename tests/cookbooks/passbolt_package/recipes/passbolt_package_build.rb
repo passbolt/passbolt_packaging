@@ -43,9 +43,10 @@ if platform_family?('debian') && Dir.glob("#{node['dest_dir']}/passbolt-*.deb").
 end
 
 unless platform_family?('debian')
-  if platform_family?('rhel', 'suse', 'fedora')
+  # Empty nameserver attribute (KITCHEN_NAMESERVER=) keeps the container's own DNS
+  if platform_family?('rhel', 'suse', 'fedora') && !node['nameserver'].to_s.empty?
     file '/etc/resolv.conf' do
-      content 'nameserver 1.1.1.1'
+      content "nameserver #{node['nameserver']}"
       mode '0644'
       owner 'root'
       group 'root'
