@@ -69,14 +69,14 @@ detect_os() {
   rhel | rocky | almalinux | ol)
     [ "${MAJOR}" = 9 ] || [ "${MAJOR}" = 10 ] || die "${PRETTY_NAME} is not supported."
     CONFIG_DIR=/etc/yum.repos.d
-    SED_EXPR="s#download\.passbolt\.com/(ce|pro)/rpm/el8/#download.passbolt.com/server/el/${MAJOR}/noarch/#"
+    SED_EXPR='s#download\.passbolt\.com/(ce|pro)/rpm/el8/#download.passbolt.com/server/el/$releasever_major/noarch/#'
     REFRESH_COMMAND="dnf makecache"
     UPGRADE_COMMAND="dnf upgrade"
     ;;
   opensuse-leap | sles)
     [ "${MAJOR}" = 16 ] || die "${PRETTY_NAME} is not supported."
     CONFIG_DIR=/etc/zypp/repos.d
-    SED_EXPR='s#download\.passbolt\.com/(ce|pro)/rpm/opensuse/#download.passbolt.com/server/opensuse/16/noarch/#'
+    SED_EXPR='s#download\.passbolt\.com/(ce|pro)/rpm/opensuse/#download.passbolt.com/server/opensuse/$releasever_major/noarch/#'
     REFRESH_COMMAND="zypper refresh"
     UPGRADE_COMMAND="zypper update"
     ;;

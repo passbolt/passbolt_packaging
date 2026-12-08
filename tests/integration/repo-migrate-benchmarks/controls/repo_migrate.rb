@@ -32,7 +32,7 @@ if os.debian?
 else
   repo_dir = os.suse? ? '/etc/zypp/repos.d' : '/etc/yum.repos.d'
   old_path = os.suse? ? "#{flavour}/rpm/opensuse" : "#{flavour}/rpm/el8"
-  new_path = os.suse? ? 'server/opensuse/16/noarch' : "server/el/#{major}/noarch"
+  new_path = os.suse? ? 'server/opensuse/$releasever_major/noarch' : 'server/el/$releasever_major/noarch'
   repo_file = "#{repo_dir}/passbolt.repo"
   extra_file = "#{repo_dir}/test-extra.repo"
   old_repo_content = "[passbolt-server]\n" \
