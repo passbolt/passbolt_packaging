@@ -48,11 +48,17 @@ echo "${PHP_GNUPG_PECL_SHA256SUM} ${PHP_GNUPG_PECL_NAME}" | sha256sum -c - || ex
 mkdir -p /root/rpmbuild/SOURCES
 mv "${PHP_GNUPG_PECL_NAME}" /root/rpmbuild/SOURCES/
 
+# RHEL10 names php-devel as php8.4-devel
 if [ "${PHP_VERSION}" == "8.4" ]; then
     sed -i -e 's/php-devel/php8.4-devel/g' php-pecl-gnupg.spec
 fi
+
+# Prefix package with version number of PHP 8.3 and 8.4
+if [ "${PHP_VERSION}" == "8.3" ] || [ "${PHP_VERSION}" == "8.4" ]; then
+    sed -i -e "s/^Name:.*php-pecl-gnupg$/Name: php${PHP_VERSION}-php-pecl-gnupg/g" php-pecl-gnupg.spec
+fi
+
 rpmbuild -ba php-pecl-gnupg.spec
 
 # Move the built RPM to a meeting point
-mv /root/rpmbuild/RPMS/x86_64/php-pecl-gnupg-"${PHP_GNUPG_VERSION}"-*.rpm "${PROJECT_DIRECTORY}"/
-
+mv /root/rpmbuild/RPMS/x86_64/php*-pecl-gnupg-"${PHP_GNUPG_VERSION}"-*.rpm "${PROJECT_DIRECTORY}"/
