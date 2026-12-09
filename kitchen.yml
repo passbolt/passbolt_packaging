@@ -111,3 +111,36 @@ suites:
       - recipe[passbolt_package::passbolt_package_build]
       - recipe[passbolt_package::passbolt_install]
       - recipe[passbolt_package::passbolt_repo_migrate_key]
+  # Distribution PHP (no Remi): php-gnupg comes from the php*-pecl-gnupg RPMs put in api/
+  - name: appstream-php83-benchmarks
+    includes:
+      - rockylinux-10
+    run_list:
+      - recipe[passbolt_package::passbolt_package_build]
+      - recipe[passbolt_package::passbolt_install_mariadb_nginx]
+    attributes:
+      php_source: appstream
+      php_version: "8.3"
+    verifier:
+      inspec_tests:
+        - tests/integration/runtime-benchmarks
+        - tests/integration/appstream-php-benchmarks
+      inputs:
+        passbolt_flavour: <%= ENV['PASSBOLT_FLAVOUR'] %>
+        php_version: "8.3"
+  - name: appstream-php84-benchmarks
+    includes:
+      - rockylinux-10
+    run_list:
+      - recipe[passbolt_package::passbolt_package_build]
+      - recipe[passbolt_package::passbolt_install_mariadb_nginx]
+    attributes:
+      php_source: appstream
+      php_version: "8.4"
+    verifier:
+      inspec_tests:
+        - tests/integration/runtime-benchmarks
+        - tests/integration/appstream-php-benchmarks
+      inputs:
+        passbolt_flavour: <%= ENV['PASSBOLT_FLAVOUR'] %>
+        php_version: "8.4"
