@@ -27,6 +27,13 @@ case "${PHP_VERSION}" in
         ;;
 esac
 
+# Make sure the installed PHP is the one we build for (the image default PHP can change)
+INSTALLED_PHP_VERSION=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
+if [[ "${INSTALLED_PHP_VERSION}" != "${PHP_VERSION}" ]]; then
+	echo "Expected PHP ${PHP_VERSION}, found PHP ${INSTALLED_PHP_VERSION}, bailing out..."
+	exit 1
+fi
+
 # Enable CRB (CodeReady Builder) repository
 # (used for gpgme-devel and libassuan-devel)
 dnf install dnf-plugins-core -y
@@ -49,9 +56,11 @@ mkdir -p /root/rpmbuild/SOURCES
 mv "${PHP_GNUPG_PECL_NAME}" /root/rpmbuild/SOURCES/
 
 # Add PHP version for PHP 8.4, following RHEL10 official package names.
+# Like RHEL10 php8.4-pecl-* packages, it provides and conflicts with the unversioned package name.
 if [ "${PHP_VERSION}" == "8.4" ]; then
     sed -i -e "s/php-devel/php${PHP_VERSION}-devel/g" php-pecl-gnupg.spec
     sed -i -e "s/^Name:.*php-pecl-gnupg$/Name: php${PHP_VERSION}-pecl-gnupg/g" php-pecl-gnupg.spec
+    sed -i -e "/^Release:/a Provides: php-pecl-gnupg = %{version}-%{release}\nConflicts: php-pecl-gnupg" php-pecl-gnupg.spec
 fi
 
 rpmbuild -ba php-pecl-gnupg.spec
