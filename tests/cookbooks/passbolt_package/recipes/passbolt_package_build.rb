@@ -52,16 +52,35 @@ unless platform_family?('debian')
       group 'root'
     end
   end
+  # Distribution PHP tests need our php-gnupg package for the tested PHP version (CI provides it)
+  if node['php_source'] == 'appstream' &&
+     Dir.glob("#{node['dest_dir']}/php*-pecl-gnupg-*.#{node['php_version']}.x86_64.rpm").empty?
+    execute 'RHEL: Build php-gnupg RPM package' do
+      cwd node['dest_dir'].to_s
+      command "rm -rf /tmp/php-gnupg-build && mkdir /tmp/php-gnupg-build && cd /tmp/php-gnupg-build \
+               && bash #{node['dest_dir']}/rpm/scripts/build-php-gnupg.sh #{node['php_version']} \
+               && cp php*-pecl-gnupg-*.rpm #{node['dest_dir']}/"
+      action :run
+    end
+  end
   if Dir.glob("#{node['dest_dir']}/passbolt-*.rpm").empty?
     if platform_family?('rhel', 'fedora')
       package 'RHEL: Install dependencies' do
         package_name ['bc']
         action :install
       end
-      execute 'Setup PHP repository' do
-        cwd node['dest_dir'].to_s
-        command  "/bin/sh tests/fixtures/setup-php-#{node['platform_family']}.sh"
-        action   :run
+      if node['php_source'] == 'appstream'
+        execute 'Install AppStream PHP' do
+          cwd node['dest_dir'].to_s
+          command  "/bin/sh tests/fixtures/setup-php-rhel-appstream.sh #{node['php_version']}"
+          action   :run
+        end
+      else
+        execute 'Setup PHP repository' do
+          cwd node['dest_dir'].to_s
+          command  "/bin/sh tests/fixtures/setup-php-#{node['platform_family']}.sh"
+          action   :run
+        end
       end
     end
 
@@ -94,7 +113,8 @@ unless platform_family?('debian')
       if platform_family?('rhel', 'fedora')
         package 'RHEL: Install composer dependencies' do
           flush_cache [:before]
-          package_name %w[php-cli php-zip php-json wget unzip]
+          # Distribution PHP and its zip extension are already installed by setup-php-rhel-appstream.sh
+          package_name node['php_source'] == 'appstream' ? %w[wget unzip] : %w[php-cli php-zip php-json wget unzip]
           action :install
         end
         if platform_family?('fedora')
@@ -124,6 +144,8 @@ unless platform_family?('debian')
       end
     elsif platform_family?('rhel', 'fedora')
       package 'RHEL: Install dev dependencies' do
+        # Repositories (EPEL for rpmlint) are added by shell fixtures, refresh Chef's package cache
+        flush_cache [:before]
         package_name %w[rpmdevtools rpmlint rsync selinux-policy-devel rpm-build]
         action :install
       end

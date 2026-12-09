@@ -75,6 +75,7 @@ bundle exec kitchen test filesystem-benchmarks-debian-bookworm --destroy=never
 - `purge-benchmarks`: Tests package removal
 - `runtime-benchmarks`: Tests running application
 - `break-benchmarks`: Tests error handling
+- `appstream-php83-benchmarks` / `appstream-php84-benchmarks`: Tests the running application on `rockylinux-10` with the distribution PHP (no Remi). Uses the `php*-pecl-gnupg` RPMs found in `api/`, or builds the one for the tested PHP version with `rpm/scripts/build-php-gnupg.sh`
 
 ### Available Platforms
 

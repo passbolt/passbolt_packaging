@@ -18,10 +18,18 @@ elsif platform_family?('rhel', 'suse', 'fedora')
     action :install
   end
 
-  execute 'Setup PHP repository' do
-    cwd node['dest_dir'].to_s
-    command  "/bin/sh tests/fixtures/setup-php-#{node['platform_family']}.sh"
-    action   :run
+  if node['php_source'] == 'appstream'
+    execute 'Install AppStream PHP' do
+      cwd node['dest_dir'].to_s
+      command  "/bin/sh tests/fixtures/setup-php-rhel-appstream.sh #{node['php_version']}"
+      action   :run
+    end
+  else
+    execute 'Setup PHP repository' do
+      cwd node['dest_dir'].to_s
+      command  "/bin/sh tests/fixtures/setup-php-#{node['platform_family']}.sh"
+      action   :run
+    end
   end
 
   execute 'Setup local repository' do
