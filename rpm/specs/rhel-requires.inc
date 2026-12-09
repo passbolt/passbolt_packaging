@@ -7,7 +7,7 @@ Requires:       php-intl >= 8.2
 Requires:       php-json >= 8.2
 Requires:       php-mbstring >= 8.2
 Requires:       php-mysqlnd >= 8.2
-Requires:       php-pecl-gnupg
+Requires:       php-gnupg
 Requires:       php-pgsql >= 8.2
 Requires:       php-process >= 8.2
 Requires:       php-xml >= 8.2
